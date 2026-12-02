@@ -227,6 +227,7 @@ function createApp(options: TuiOptions, theme: Theme, screen: Screen): App {
     let ctrlArmedUntil = 0;
     let stopRequested = false;
     let closed = false;
+    const stopScan = new AbortController();
     let freed = 0;
     let deleted = 0;
     let deletion: ViewState["deletion"];
@@ -427,6 +428,9 @@ function createApp(options: TuiOptions, theme: Theme, screen: Screen): App {
     const finish = () => {
         if (closed) return;
         closed = true;
+
+        // Measures under way must not keep the process, and the terminal, waiting
+        stopScan.abort();
         clearTimeout(frameTimer);
         input?.close();
         stdout.removeListener("resize", onResize);
@@ -748,6 +752,7 @@ function createApp(options: TuiOptions, theme: Theme, screen: Screen): App {
             recentMs: options.recentMs,
             open: new Set<string>(),
             tempRoot: options.tempRoot,
+            signal: stopScan.signal,
         };
         void options.open.then((open) => {
             openAtLaunch = open;
