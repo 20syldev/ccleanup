@@ -47,6 +47,7 @@ npx ccleanup                      # interactive list
 npx ccleanup --older-than 14d     # same, with sessions older than 14 days pre-marked
 npx ccleanup --list               # print the list and exit
 npx ccleanup --older-than 30d --min-size 100M --dry-run    # preview a bulk cleanup
+npx ccleanup --theme light        # a light palette, without asking the terminal
 ```
 
 Without the UI, `--yes` deletes the targeted sessions at once, with no confirmation. Preview them with `--dry-run` first:
@@ -86,34 +87,36 @@ npm link          # puts `ccleanup` on the PATH (or run `node dist/cli.js`)
 
 ### Options
 
-| Option                 | Description                                                                                           |
-| ---------------------- | ----------------------------------------------------------------------------------------------------- |
-| `-l`, `--list`         | Print the list instead of opening the UI (also the default when not in a terminal)                    |
-| `--older-than <d>`     | Only target sessions older than `<d>`: `12h`, `14d`, `2w`, `3m`                                       |
-| `--min-size <s>`       | Only target sessions bigger than `<s>`: `100K`, `500M`, `1G`                                          |
-| `-y`, `--yes`          | Delete the targeted sessions without the UI. Requires `--older-than` or `--min-size`                  |
-| `-n`, `--dry-run`      | Show what would be deleted, delete nothing                                                            |
-| `--include-recent`     | Allow deleting sessions modified less than 30 minutes ago                                             |
-| `--claude-dir <dir>`   | Claude config folder, repeatable (default: every folder found, see below)                             |
-| `--install-reminder`   | Install a systemd user timer that notifies when there is cleaning to do                               |
-| `--every <p>`          | Reminder period: `daily`, `weekly` (default) or `monthly`                                             |
-| `--notify-above <s>`   | Notification threshold (default `1G`)                                                                 |
-| `--uninstall-reminder` | Remove that timer                                                                                     |
-| `--check`              | What the reminder runs, by hand: summarize what could be cleaned (14 days by default), delete nothing |
-| `--notify`             | With `--check`: send a desktop notification above the threshold                                       |
+| Option                  | Description                                                                                           |
+| ----------------------- | ----------------------------------------------------------------------------------------------------- |
+| `-l`, `--list`          | Print the list instead of opening the UI (also the default when not in a terminal)                    |
+| `--older-than <d>`      | Only target sessions older than `<d>`: `12h`, `14d`, `2w`, `3m`                                       |
+| `--min-size <s>`        | Only target sessions bigger than `<s>`: `100K`, `500M`, `1G`                                          |
+| `-y`, `--yes`           | Delete the targeted sessions without the UI. Requires `--older-than` or `--min-size`                  |
+| `-n`, `--dry-run`       | Show what would be deleted, delete nothing                                                            |
+| `--include-recent`      | Allow deleting sessions modified less than 30 minutes ago                                             |
+| `--claude-dir <dir>`    | Claude config folder, repeatable (default: every folder found, see below)                             |
+| `--theme <dark\|light>` | Palette to use, instead of asking the terminal for its background                                     |
+| `--install-reminder`    | Install a systemd user timer that notifies when there is cleaning to do                               |
+| `--every <p>`           | Reminder period: `daily`, `weekly` (default) or `monthly`                                             |
+| `--notify-above <s>`    | Notification threshold (default `1G`)                                                                 |
+| `--uninstall-reminder`  | Remove that timer                                                                                     |
+| `--check`               | What the reminder runs, by hand: summarize what could be cleaned (14 days by default), delete nothing |
+| `--notify`              | With `--check`: send a desktop notification above the threshold                                       |
 
 ### Environment
 
-| Variable                  | Effect                                                                                       |
-| ------------------------- | -------------------------------------------------------------------------------------------- |
-| `CCLEANUP_LANG=fr\|en`    | Interface language; by default French for a French locale, else English                      |
-| `CCLEANUP_ASCII=1`        | Draw the interface with ASCII glyphs only                                                    |
-| `CCLEANUP_NOTIFY=<cmd>`   | Notification command, called with the text then the title                                    |
-| `NO_COLOR`, `FORCE_COLOR` | Disable or force colors                                                                      |
-| `NO_UPDATE_NOTIFIER=1`    | Never look for a newer version (see below)                                                   |
-| `CCLEANUP_MOUSE=1`        | Report clicks and the wheel to the interface; the terminal then selects text with Shift held |
+| Variable                     | Effect                                                                                       |
+| ---------------------------- | -------------------------------------------------------------------------------------------- |
+| `CCLEANUP_LANG=fr\|en`       | Interface language; by default French for a French locale, else English                      |
+| `CCLEANUP_THEME=dark\|light` | Same as `--theme`; the option wins                                                           |
+| `CCLEANUP_ASCII=1`           | Draw the interface with ASCII glyphs only                                                    |
+| `CCLEANUP_NOTIFY=<cmd>`      | Notification command, called with the text then the title                                    |
+| `NO_COLOR`, `FORCE_COLOR`    | Disable or force colors                                                                      |
+| `NO_UPDATE_NOTIFIER=1`       | Never look for a newer version (see below)                                                   |
+| `CCLEANUP_MOUSE=1`           | Report clicks and the wheel to the interface; the terminal then selects text with Shift held |
 
-The colors follow the terminal: true color, 256 or 16 colors, or none. The background is asked to the terminal (OSC 11, then `COLORFGBG`), and a light background gets a darker palette.
+The colors follow the terminal: true color, 256 or 16 colors, or none. The background is asked to the terminal (OSC 11, then `COLORFGBG`), and a light background gets a darker palette. `--theme dark` or `--theme light` skips that question and picks the palette.
 
 ## Reminder
 
