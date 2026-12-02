@@ -31,6 +31,7 @@ Options:
                             (never those open in Claude Code)
       --claude-dir <dir>    Claude config folder, repeatable (default: those that exist among
                             $CLAUDE_CONFIG_DIR, ~/.claude and $XDG_CONFIG_HOME/claude or ~/.config/claude)
+      --theme <dark|light>  palette to use, without asking the terminal for its background
 
 Reminder:
       --install-reminder    install a systemd timer that notifies when there is cleaning to do
@@ -46,6 +47,7 @@ Reminder:
 
 Environment:
   CCLEANUP_LANG=fr|en       interface language (default: system locale)
+  CCLEANUP_THEME=dark|light palette to use, same as --theme (the option wins)
   CCLEANUP_NOTIFY=<cmd>     notification command, which receives the text, then the title
                             (default: notify-send)
   CCLEANUP_ASCII=1          draw the interface with ASCII only
@@ -118,6 +120,7 @@ export const en: Messages = {
             "--min-size": "100K, 500M, 1G",
             "--notify-above": "100K, 500M, 1G",
             "--every": "daily, weekly, monthly",
+            "--theme": "dark, light",
         },
     },
     refusing: (path) => `Refusing to delete outside the sessions: ${path}`,

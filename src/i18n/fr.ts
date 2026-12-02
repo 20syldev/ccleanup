@@ -31,6 +31,7 @@ Options:
                             (jamais celles ouvertes dans Claude Code)
       --claude-dir <dir>    dossier de config Claude, répétable (défaut : ceux qui existent parmi
                             $CLAUDE_CONFIG_DIR, ~/.claude et $XDG_CONFIG_HOME/claude ou ~/.config/claude)
+      --theme <dark|light>  palette à utiliser, sans demander son fond au terminal
 
 Rappel:
       --install-reminder    installer un timer systemd qui notifie quand il y a de quoi nettoyer
@@ -46,6 +47,7 @@ Rappel:
 
 Variables:
   CCLEANUP_LANG=fr|en       langue de l’interface (défaut : celle du système)
+  CCLEANUP_THEME=dark|light palette à utiliser, comme --theme (l’option l’emporte)
   CCLEANUP_NOTIFY=<cmd>     commande de notification, qui reçoit le texte puis le titre
                             (défaut : notify-send)
   CCLEANUP_ASCII=1          dessiner l'interface en ASCII seulement
@@ -118,6 +120,7 @@ export const fr: Messages = {
             "--min-size": "100K, 500M, 1G",
             "--notify-above": "100K, 500M, 1G",
             "--every": "daily, weekly, monthly",
+            "--theme": "dark, light",
         },
     },
     refusing: (path) => `Suppression refusée hors des sessions : ${path}`,
