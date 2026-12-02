@@ -9,7 +9,8 @@ export type Every = "daily" | "weekly" | "monthly";
 
 /**
  * Parsed command line. Durations are in milliseconds and sizes in bytes; `reminderArgs`
- * keeps the filter flags as typed, so the reminder service runs with the same filters.
+ * keeps the filter flags as typed, so the reminder service runs with the same filters. The
+ * theme is absent unless given, and is "dark" or "light".
  */
 export interface Options {
     help: boolean;
@@ -28,6 +29,7 @@ export interface Options {
     notifyAbove: number;
     claudeDirs: string[];
     reminderArgs: string[];
+    theme?: "dark" | "light";
 }
 
 export const DEFAULT_OLDER_THAN = 14 * DAY;
@@ -81,7 +83,14 @@ const FLAGS: Record<string, keyof Options> = {
 };
 
 // Options that take a value, as "--name value" or "--name=value"
-const VALUES = ["--older-than", "--min-size", "--notify-above", "--every", "--claude-dir"];
+const VALUES = [
+    "--older-than",
+    "--min-size",
+    "--notify-above",
+    "--every",
+    "--claude-dir",
+    "--theme",
+];
 
 const EVERY: Every[] = ["daily", "weekly", "monthly"];
 
@@ -136,6 +145,12 @@ function applyValue(options: Options, name: string, value: string): void {
                 throw new Error(`Invalid --every "${value}" (daily, weekly or monthly)`);
             }
             options.every = value as Every;
+            break;
+        case "--theme":
+            if (value !== "dark" && value !== "light") {
+                throw new Error(`Invalid --theme "${value}" (dark or light)`);
+            }
+            options.theme = value;
             break;
         case "--claude-dir":
             options.claudeDirs.push(value);
