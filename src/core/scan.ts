@@ -55,13 +55,15 @@ export interface Entry {
 /**
  * When to scan: `recentMs` is the delay under which a session counts as recent; `open`
  * lists the ids of the sessions running now, from openSessions; `tempRoot` is the folder of
- * claudeTempRoot, where the scratch folders are looked for, none when it is not given.
+ * claudeTempRoot, where the scratch folders are looked for, none when it is not given;
+ * `signal` stops the measures under way, which then give nothing.
  */
 export interface ScanOptions {
     now: number;
     recentMs: number;
     open: ReadonlySet<string>;
     tempRoot?: string;
+    signal?: AbortSignal;
 }
 
 /**
@@ -93,9 +95,13 @@ export function sessionKey(session: { configDir: string; projectDir: string; id:
  * Measures a file or a whole folder without following symlinks.
  *
  * @param path - File or folder
- * @returns Disk usage in bytes (allocated blocks) and newest modification time, or null when the path does not exist; a file with several hard links is counted once
+ * @param signal - Stops the walk of a folder, which then gives nothing
+ * @returns Disk usage in bytes (allocated blocks) and newest modification time, or null when the path does not exist or the walk was stopped; a file with several hard links is counted once
  */
-async function measure(path: string): Promise<{ bytes: number; mtime: number } | null> {
+async function measure(
+    path: string,
+    signal?: AbortSignal,
+): Promise<{ bytes: number; mtime: number } | null> {
     let info;
     try {
         info = await lstat(path);
@@ -110,6 +116,7 @@ async function measure(path: string): Promise<{ bytes: number; mtime: number } |
     const stack = [path];
     const linked = new Set<string>();
     while (stack.length > 0) {
+        if (signal?.aborted) return null;
         const dir = stack.pop()!;
         let entries: Dirent[];
         try {
@@ -430,15 +437,18 @@ export function placeholder(entry: Entry): Session {
  * scratch folder of the session in its project.
  *
  * @param entry - Session found by discover
- * @param options - Reference time, recent delay and open sessions
- * @returns The measured session, or null when it vanished since discover
+ * @param options - Reference time, recent delay, open sessions and the signal that stops it
+ * @returns The measured session, or null when it vanished since discover or was stopped
  */
 export async function measureEntry(entry: Entry, options: ScanOptions): Promise<Session | null> {
     const { now, recentMs } = options;
     const { id, configDir, dir, projectDir } = entry;
     const transcript = join(dir, `${id}.jsonl`);
     const folder = join(dir, id);
-    const own = await Promise.all([measure(transcript), measure(folder)]);
+    const own = await Promise.all([
+        measure(transcript, options.signal),
+        measure(folder, options.signal),
+    ]);
     if (!own[0] && !own[1]) return null;
 
     // Kept by id only, so one session owns them; the scratch folder is kept by project too
@@ -454,7 +464,9 @@ export async function measureEntry(entry: Entry, options: ScanOptions): Promise<
             ? [{ path: join(options.tempRoot, projectDir, id), kind: "scratch" as const }]
             : []),
     ];
-    const extraSizes = await Promise.all(extras.map(({ path }) => measure(path)));
+    const extraSizes = await Promise.all(extras.map(({ path }) => measure(path, options.signal)));
+
+    if (options.signal?.aborted) return null;
 
     const paths: string[] = [];
     const parts: Session["parts"] = [];

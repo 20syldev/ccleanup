@@ -258,6 +258,14 @@ describe("measureEntry", () => {
         }
     });
 
+    it("gives nothing once its signal is aborted, so a closed list stops measuring", async () => {
+        const entry = (await discover(root)).find((e) => e.id === ALPHA)!;
+        const live = new AbortController();
+        assert.ok(await measureEntry(entry, { ...options(), signal: live.signal }));
+        live.abort();
+        assert.equal(await measureEntry(entry, { ...options(), signal: live.signal }), null);
+    });
+
     it("measures a folder without transcript, with a project guessed from its name", async () => {
         const entry = (await discover(root)).find((e) => e.id === ORPHAN)!;
         const session = (await measureEntry(entry, options()))!;
