@@ -290,6 +290,19 @@ export function darkFromEnv(env: NodeJS.ProcessEnv = process.env): boolean | und
 }
 
 /**
+ * Reads the background asked for with --theme or CCLEANUP_THEME.
+ *
+ * @param value - The text given, "dark" or "light" in any case
+ * @returns True for dark, false for light, undefined for anything else, which leaves the probe to decide
+ */
+export function parseTheme(value: string | undefined): boolean | undefined {
+    const name = value?.toLowerCase();
+    if (name === "dark") return true;
+    if (name === "light") return false;
+    return undefined;
+}
+
+/**
  * Reads a background color reply (OSC 11).
  *
  * @param reply - Raw bytes received from the terminal

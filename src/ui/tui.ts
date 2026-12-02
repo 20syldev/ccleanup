@@ -47,7 +47,8 @@ import {
  * is shown; `olderThan`, `minSize` and `includeRecent` pre-mark sessions like the
  * command line filters; `recentMs` is the delay under which a session is protected;
  * `open` resolves to the sessions running at launch, which are protected too; the list
- * does not wait for it.
+ * does not wait for it. The `dark` flag forces a dark or a light palette; when it is absent
+ * the background of the terminal is asked for.
  */
 export interface TuiOptions {
     configDirs: string[];
@@ -63,6 +64,7 @@ export interface TuiOptions {
     includeRecent: boolean;
     tempRoot?: string;
     mouse?: boolean;
+    dark?: boolean;
 }
 
 /**
@@ -812,14 +814,14 @@ function createApp(options: TuiOptions, theme: Theme, screen: Screen): App {
  * in as they are measured. Deletions run in the background, so the list stays navigable,
  * and the terminal is restored on quit, on Ctrl+Z, on a signal or on a crash.
  *
- * @param options - Sessions to show, language, version and filters
+ * @param options - Sessions to show, language, version, filters and palette
  * @returns What was deleted, what failed, and the theme in use
  */
 export async function runTui(options: TuiOptions): Promise<TuiResult> {
     const { stdin, stdout } = process;
 
-    // Ask the background color before the alternate screen.
-    const dark = (await probeDark(stdin, stdout)) ?? darkFromEnv();
+    // Ask the background color before the alternate screen, unless the palette is forced.
+    const dark = options.dark ?? (await probeDark(stdin, stdout)) ?? darkFromEnv();
     const theme = createTheme(stdout, { dark });
     return createApp(options, theme, createScreen(stdout, { mouse: options.mouse })).run();
 }
