@@ -13,7 +13,7 @@ import { claudeTempRoot } from "./core/temp.ts";
 import { startUpdateCheck } from "./core/update.ts";
 import { type Messages, messages } from "./i18n/messages.ts";
 import { detectLang, formatSize, type Lang, tildify } from "./lib/format.ts";
-import { createTheme } from "./ui/theme.ts";
+import { createTheme, parseTheme } from "./ui/theme.ts";
 import { runTui } from "./ui/tui.ts";
 import { exitSummary, table } from "./ui/view.ts";
 
@@ -35,9 +35,10 @@ function version(): string {
  * @param sessions - Sessions to print
  * @param lang - Language of the headers and units
  * @param now - Time of the scan, for ages
+ * @param dark - Forced palette, or undefined to follow COLORFGBG
  */
-function printTable(sessions: Session[], lang: Lang, now: number): void {
-    const theme = createTheme(process.stdout);
+function printTable(sessions: Session[], lang: Lang, now: number, dark?: boolean): void {
+    const theme = createTheme(process.stdout, { dark });
     const cols = process.stdout.columns || 120;
     for (const row of table(sortSessions(sessions, "size"), theme, lang, now, cols)) {
         console.log(row);
@@ -156,6 +157,8 @@ async function main(): Promise<number> {
     }
     if (options.yes && !hasFilter(options)) throw new UsageError("yesNeedsFilter", "--yes");
 
+    // The option wins over the variable, which is ignored unless dark or light
+    const dark = parseTheme(options.theme ?? process.env.CCLEANUP_THEME);
     const now = Date.now();
     const tempRoot = await claudeTempRoot();
     const search = await findConfigDirs(options.claudeDirs);
@@ -196,6 +199,7 @@ async function main(): Promise<number> {
             includeRecent: options.includeRecent,
             tempRoot,
             mouse: Boolean(process.env.CCLEANUP_MOUSE) && process.env.CCLEANUP_MOUSE !== "0",
+            dark,
         }).catch(async (error: unknown) => {
             await update.finish();
             throw error;
@@ -239,7 +243,7 @@ async function main(): Promise<number> {
             console.log(m.nothingMatches);
             return 0;
         }
-        printTable(targets, lang, now);
+        printTable(targets, lang, now, dark);
         if (options.dryRun) {
             const bytes = targets.reduce((total, session) => total + session.bytes, 0);
             console.log(m.wouldDelete(targets.length, formatSize(bytes, lang)));
@@ -250,7 +254,7 @@ async function main(): Promise<number> {
 
     const shown = hasFilter(options) ? targets : sessions;
     if (shown.length === 0) console.log(m.nothingMatches);
-    else printTable(shown, lang, now);
+    else printTable(shown, lang, now, dark);
     return 0;
 }
 
